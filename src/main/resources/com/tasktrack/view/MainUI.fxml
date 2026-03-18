@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="454.0" prefWidth="456.0" stylesheets="@styles/app.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.tasktrack.view.MainUIController">
+   <children>
+      <TextField fx:id="titleField" layoutX="14.0" layoutY="6.0" prefHeight="25.0" prefWidth="253.0" promptText="Task title" styleClass="input-text" />
+      <TextArea fx:id="descriptionArea" layoutX="14.0" layoutY="45.0" prefHeight="96.0" prefWidth="303.0" promptText="Task description" styleClass="input-area" />
+      <Button layoutX="329.0" layoutY="6.0" mnemonicParsing="false" onAction="#handleAddTask" prefHeight="135.0" prefWidth="113.0" styleClass="add-button" text="Add Task" />
+      <ScrollPane layoutX="14.0" layoutY="158.0" prefHeight="288.0" prefWidth="428.0" styleClass="task-scroll">
+         <content>
+            <VBox fx:id="taskListBox" prefHeight="275.0" prefWidth="407.0" styleClass="task-box" />
+         </content>
+      </ScrollPane>
+   </children>
+</AnchorPane>

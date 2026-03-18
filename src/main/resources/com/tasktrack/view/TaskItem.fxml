@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="82.0" prefWidth="388.0" styleClass="task-item" stylesheets="@styles/app.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.tasktrack.view.TaskItemController">
+   <children>
+      <VBox prefHeight="64.0" prefWidth="248.0" styleClass="task-info">
+         <Label fx:id="taskTitle" prefHeight="60.0" prefWidth="283.0" styleClass="task-title" text="Task Title" />
+         <Label fx:id="taskDescription" prefHeight="85.0" prefWidth="294.0" styleClass="task-desc" text="Task Desc" />
+      </VBox>
+      <Button fx:id="deleteButton" mnemonicParsing="false" prefHeight="25.0" prefWidth="72.0" styleClass="delete-button" text="Delete" />
+      <Button fx:id="editButton" mnemonicParsing="false" prefHeight="23.0" prefWidth="81.0" styleClass="edit-button" text="Edit" />
+   </children>
+</HBox>

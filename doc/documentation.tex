@@ -1,0 +1,1029 @@
+\documentclass[12pt,a4paper]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{float}
+\usetikzlibrary{shapes.multipart}
+
+% Page geometry
+\geometry{
+    left=2.5cm,
+    right=2.5cm,
+    top=3cm,
+    bottom=3cm
+}
+
+% TikZ libraries
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, calc}
+
+% Colors
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+% Code styling
+\lstdefinestyle{javastyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2
+}
+
+\lstset{style=javastyle}
+
+% Header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{TaskTrack}
+\fancyhead[R]{Documentation Technique}
+\fancyfoot[C]{\thepage}
+
+% Hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+    pdftitle={Documentation Technique -- TaskTrack},
+    pdfpagemode=FullScreen,
+}
+
+% Document
+\begin{document}
+
+% Title page
+\begin{titlepage}
+    \centering
+    
+    % Logo de l'application (à insérer)
+    \includegraphics[width=0.4\textwidth]{logo.png}
+    % Placeholder pour le logo
+    %\begin{tikzpicture}
+     %   \draw[blue!60, line width=2pt] (0,0) rectangle (6,2);
+      %  \node at (3,1) {\Large\textbf{[Logo Task Track ici]}};
+    %\end{tikzpicture}
+    
+    \vspace{1.5cm}
+    
+    {\Huge\bfseries Documentation Technique\par}
+    \vspace{1cm}
+    {\LARGE TaskTrack\par}
+    \vspace{2cm}
+    
+    {\Large Application de bureau Java -- JavaFX \& H2 -- Maven / IntelliJ IDEA\par}
+    \vspace{2cm}
+    
+    \begin{abstract}
+        Ce document présente la documentation technique complète de \textbf{TaskTrack}, une application de bureau de gestion de tâches développée en Java avec \textbf{JavaFX} pour l'interface graphique et \textbf{H2} comme base de données embarquée. Le projet est construit avec \textbf{Maven} sous \textbf{IntelliJ IDEA} et adopte une architecture \textbf{MVC+DAO} avec séparation des vues via \textbf{FXML} et des contrôleurs dédiés. Le livrable final est un \textbf{JAR exécutable autonome} publié sur \href{https://github.com/nkoumougrinnel/tasktrack/}{GitHub}. Cette documentation détaille l'architecture du système, les diagrammes UML, les cas d'utilisation et les fonctionnalités principales de l'application.
+    \end{abstract}
+    
+    \vfill
+    
+    {\large Version 1.0\par}
+\end{titlepage}
+
+% Table of contents
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+\subsection{Présentation générale du projet}
+
+\textbf{TaskTrack} est une application de bureau développée en Java permettant aux utilisateurs de gérer efficacement leurs tâches quotidiennes. L'interface graphique est construite avec \textbf{JavaFX} via des fichiers \textbf{FXML} et la persistance des données est assurée par une base de données embarquée \textbf{H2}. Le projet est géré avec \textbf{Maven} et développé sous \textbf{IntelliJ IDEA}.
+
+L'application adopte une architecture \textbf{MVC+DAO} garantissant une séparation claire des responsabilités. Les vues sont déclarées en FXML (\texttt{MainUI.fxml}, \texttt{TaskItem.fxml}) et chacune est associée à un contrôleur Java dédié (\texttt{MainUIController}, \texttt{TaskItemController}). Le livrable final est un \textbf{JAR exécutable autonome} (fat JAR) publié sur \href{https://github.com/nkoumougrinnel/tasktrack/}{GitHub}.
+
+\subsection{Stack technique}
+
+\begin{itemize}
+    \item \textbf{Langage :} Java 21 (LTS)
+    \item \textbf{Interface graphique :} JavaFX 21 -- vues déclarées en FXML, logique dans les contrôleurs
+    \item \textbf{Base de données :} H2 (embarquée, mode fichier pour la persistance entre sessions)
+    \item \textbf{Accès données :} JDBC direct avec couche DAO (\texttt{TaskDao} + \texttt{TaskDaoImpl})
+    \item \textbf{Build :} Apache Maven (\texttt{pom.xml}) avec \texttt{maven-shade-plugin}
+    \item \textbf{IDE :} IntelliJ IDEA
+    \item \textbf{Livrable :} Fat JAR exécutable autonome (JavaFX natifs Windows embarqués via classifier \texttt{win})
+    \item \textbf{Publication :} \href{https://github.com/nkoumougrinnel/tasktrack/}{github.com/nkoumougrinnel/tasktrack} avec releases taggées
+\end{itemize}
+
+\subsection{Objectifs principaux}
+
+\textbf{Gestion des tâches :} L'application permet aux utilisateurs de créer, modifier, supprimer et marquer comme terminées leurs tâches. Chaque tâche possède un titre, une description détaillée et un état (terminée ou non terminée).
+
+\textbf{Interface graphique intuitive :} L'interface utilisateur, développée avec JavaFX, offre une expérience utilisateur moderne et réactive.
+
+\textbf{Persistance des données :} Les tâches sont stockées dans une base de données H2 embarquée (fichier local), garantissant la conservation des données entre les sessions.
+
+\textbf{Extensibilité :} L'architecture modulaire du projet facilite l'ajout de nouvelles fonctionnalités telles que des catégories, des priorités, des rappels ou une synchronisation distante.
+
+\section{Architecture du projet}
+
+\subsection{Modèle MVC (Model-View-Controller)}
+
+L'application adopte le patron de conception MVC, qui sépare l'application en trois composants principaux :
+
+\textbf{Model (Modèle) :} Représente les données et la logique métier de l'application. Il encapsule les entités du domaine et les opérations associées, indépendamment de l'interface utilisateur.
+
+\textbf{View (Vue) :} Gère l'affichage des données et l'interface utilisateur. La vue observe les changements dans le modèle et met à jour l'affichage en conséquence.
+
+\textbf{Controller (Contrôleur) :} Fait office d'intermédiaire entre le modèle et la vue. Il traite les interactions utilisateur, met à jour le modèle et déclenche les mises à jour de la vue.
+
+Cette séparation des responsabilités améliore la maintenabilité du code, facilite les tests unitaires et permet une évolution indépendante des différents composants.
+
+
+\subsection{Diagramme de classes}
+
+Le diagramme de classes suivant illustre la structure statique de l'application et les relations entre les classes principales.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    scale=0.9,
+    every node/.style={font=\small},
+    class/.style={rectangle, draw=black, thick, minimum width=4.5cm, minimum height=1cm},
+    attribute/.style={text width=4.3cm, align=left, font=\scriptsize},
+    method/.style={text width=4.3cm, align=left, font=\scriptsize}
+]
+
+    % Task class (centre-haut)
+    \node[rectangle split, rectangle split parts=3,
+      draw, minimum width=4.5cm] (task) at (4.75,0) {
+    \textbf{Task}
+    \nodepart{second}
+    \begin{tabular}{l}
+    - id : int \\
+    - title : String \\ 
+    - description : String \\ 
+    - done : boolean 
+    \end{tabular}
+    \nodepart{third}
+    \begin{tabular}{l}
+    + getId() : int \\
+    + getTitle() : String \\
+    + isDone() : boolean \\
+    + setters...
+    \end{tabular}
+    };
+
+    % TaskDaoImpl class (droite-haut)
+    \node[rectangle split, rectangle split parts=3, draw, minimum
+    width=6.0cm, text width=4.3cm, align=left] (dao) at (11,0){
+     \textbf{TaskDaoImpl}
+     \nodepart{second}
+     \begin{tabular}{l}
+     \textit{implements TaskDao}
+     \end{tabular}
+     \nodepart{third}
+     \begin{tabular}{l}
+     + addTask(task) : void \\
+     + removeTask(id) : void \\
+     + getAllTask() : List \\
+     + updateTask(task) : void \\
+     + getTask(id) : Task
+     \end{tabular} };
+
+    % TaskController class (droite-bas)
+    \node[rectangle split, rectangle split parts=3,draw, minimum width=6.0cm, text width=4.3cm, align=left] (controller) at (11,-7) {
+    \textbf{TaskController}
+    \nodepart{second}
+    \begin{tabular}{l}
+    - dao : TaskDaoImpl
+    \end{tabular}
+    \nodepart{third}
+    \begin{tabular}{l}
+    + addTask(task) : void \\
+    + removeTask(id) : void \\
+    + updateTask(task) : void \\
+    + getTask(id) : Task \\
+    + getAllTasks() : List
+    \end{tabular}
+    };
+
+    % TaskItemController class (gauche-haut)
+    \node[rectangle split, rectangle split parts=3, draw, minimum
+    width=5.5cm, text width=4.8cm, align=left] (itemctrl) at (-1,0) {
+     \textbf{TaskItemController}
+     \nodepart{second}
+     \begin{tabular}{l}
+     - taskTitle : Label \\
+     - taskDescription : Label \\
+     - editButton : Button \\
+     - deleteButton : Button
+     \end{tabular}
+     \nodepart{third}
+     \begin{tabular}{l}
+     + setTask(task, onDelete,\\
+     \quad onEdit) : void
+     \end{tabular}
+      };
+
+    % MainUIController class (gauche-bas)
+    \node[rectangle split, rectangle split parts=3, draw, minimum
+    width=5.5cm, text width=4.8cm, align=left] (ui) at (-1,-7) {
+     \textbf{MainUIController}
+     \nodepart{second}
+     \begin{tabular}{l}
+     - titleField : TextField \\
+     - descriptionArea : TextArea \\
+     - taskListBox : VBox \\
+     - taskController : TaskController
+     \end{tabular}
+     \nodepart{third}
+     \begin{tabular}{l}
+     + initialize(...) : void \\
+     + handleAddTask() : void \\
+     - loadAllTasks() : void \\
+     - addTaskToUI(task) : void
+     \end{tabular}
+      };
+
+    % Relations
+    % TaskDaoImpl --> Task
+    \draw[->, thick] (dao.west) -- (task.east)
+        node[midway, above] {manipule *};
+
+    % TaskController --> TaskDaoImpl
+    \draw[->, thick] (controller.north) -- (dao.south)
+        node[midway, right] {uses};
+
+    % MainUIController --> TaskController
+    \draw[->, thick] (ui.east) -- (controller.west)
+        node[midway, above] {uses};
+
+    % MainUIController --> TaskItemController
+    \draw[->, thick] (ui.north) -- (itemctrl.south)
+        node[midway, right] {crée *};
+
+    % TaskItemController --> Task
+    \draw[->, thick] (itemctrl.east) -- (task.west)
+        node[midway, above] {affiche};
+
+\end{tikzpicture}
+\caption{Diagramme de classes de l'application TaskTrack}
+\label{fig:class-diagram}
+\end{figure}
+
+\textbf{Relations entre les classes :}
+
+\begin{itemize}
+    \item \textbf{TaskDaoImpl -- Task :} Relation de dépendance (1 à n). Le DAO manipule des objets \texttt{Task} via JDBC/H2.
+    \item \textbf{TaskController -- TaskDaoImpl :} Relation d'association. Le contrôleur délègue la persistance au DAO et absorbe les \texttt{SQLException}.
+    \item \textbf{MainUIController -- TaskController :} Le contrôleur UI utilise le contrôleur métier pour toutes les opérations CRUD.
+    \item \textbf{MainUIController -- TaskItemController :} \texttt{MainUIController} charge dynamiquement un \texttt{TaskItem.fxml} par tâche et injecte des callbacks (lambda) dans \texttt{TaskItemController} pour la suppression et l'édition.
+\end{itemize}
+
+\subsection{Classes principales}
+
+\subsubsection{Classe Task}
+
+La classe \texttt{Task} représente une tâche individuelle dans l'application. Elle constitue l'entité principale du domaine métier et est mappée à la table \texttt{TASKS} de la base de données H2.
+
+\textbf{Attributs :}
+\begin{itemize}
+    \item \texttt{id} (int) : Identifiant unique (clé primaire auto-incrémentée en base)
+    \item \texttt{title} (String) : Titre de la tâche
+    \item \texttt{description} (String) : Description détaillée de la tâche
+    \item \texttt{done} (boolean) : État de complétion de la tâche
+\end{itemize}
+
+\textbf{Responsabilités :}
+\begin{itemize}
+    \item Encapsuler les données d'une tâche
+    \item Fournir des méthodes d'accès (getters/setters)
+    \item Valider la cohérence des données
+\end{itemize}
+
+\subsubsection{Classe DatabaseManager}
+
+La classe \texttt{DatabaseManager} gère la connexion à la base de données H2 embarquée et l'initialisation du schéma.
+
+\textbf{Responsabilités :}
+\begin{itemize}
+    \item Ouvrir et fermer la connexion JDBC vers H2 (mode fichier : \texttt{./tasktrack\_db})
+    \item Créer la table \texttt{TASKS} si elle n'existe pas (\texttt{CREATE TABLE IF NOT EXISTS})
+    \item Fournir l'instance de connexion aux classes DAO
+\end{itemize}
+
+\textbf{Schéma de la base de données :}
+\begin{lstlisting}[language=SQL, caption={Schéma H2 -- table TASKS}]
+CREATE TABLE IF NOT EXISTS TASKS (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    title       VARCHAR(255) NOT NULL,
+    description TEXT,
+    done        BOOLEAN DEFAULT FALSE
+);
+\end{lstlisting}
+
+\subsubsection{Interface TaskDao et TaskDaoImpl}
+
+L'interface \texttt{TaskDao} définit le contrat d'accès aux données. \texttt{TaskDaoImpl} en fournit l'implémentation via JDBC sur H2.
+
+\textbf{Méthodes principales :}
+\begin{itemize}
+    \item \texttt{addTask(Task task) : Task} \quad \textit{(INSERT + récupération de l'id généré)}
+    \item \texttt{removeTask(int id) : boolean} \quad \textit{(DELETE)}
+    \item \texttt{updateTask(Task task) : boolean} \quad \textit{(UPDATE)}
+    \item \texttt{getTask(int id) : Task} \quad \textit{(SELECT par id)}
+    \item \texttt{getAllTasks() : List<Task>} \quad \textit{(SELECT *)}
+\end{itemize}
+
+\subsubsection{Classe TaskController}
+
+La classe \texttt{TaskController} sert d'intermédiaire entre les contrôleurs de vue (\texttt{MainUIController}, \texttt{TaskItemController}) et la couche DAO. Elle encapsule les \texttt{SQLException} pour que la vue n'ait jamais à gérer les erreurs de persistance.
+
+\textbf{Responsabilités :}
+\begin{itemize}
+    \item Invoquer les méthodes appropriées du \texttt{TaskDaoImpl}
+    \item Absorber et journaliser les exceptions SQL
+    \item Fournir des méthodes simples (sans checked exceptions) aux contrôleurs de vue
+\end{itemize}
+
+\textbf{Méthodes principales :}
+\begin{itemize}
+    \item \texttt{addTask(Task task) : void}
+    \item \texttt{removeTask(int id) : void}
+    \item \texttt{updateTask(Task task) : void}
+    \item \texttt{getTask(int id) : Task}
+    \item \texttt{getAllTasks() : List<Task>}
+\end{itemize}
+
+\subsubsection{Classe MainUIController}
+
+\texttt{MainUIController} est le contrôleur JavaFX associé à \texttt{MainUI.fxml}. Il est instancié automatiquement par le \texttt{FXMLLoader} au démarrage et implémente \texttt{Initializable}.
+
+\textbf{Composants injectés par FXML :}
+\begin{itemize}
+    \item \texttt{titleField} (TextField) : saisie du titre
+    \item \texttt{descriptionArea} (TextArea) : saisie de la description
+    \item \texttt{taskListBox} (VBox) : conteneur dynamique des items de tâches
+\end{itemize}
+
+\textbf{Responsabilités :}
+\begin{itemize}
+    \item Charger toutes les tâches depuis la BD au démarrage (\texttt{initialize()})
+    \item Créer dynamiquement un \texttt{TaskItem.fxml} par tâche via \texttt{FXMLLoader}
+    \item Injecter dans chaque \texttt{TaskItemController} des callbacks lambda pour la suppression et l'édition
+    \item Gérer le clic sur "Add Task" (\texttt{handleAddTask()})
+\end{itemize}
+
+\subsubsection{Classe TaskItemController}
+
+\texttt{TaskItemController} est le contrôleur associé à \texttt{TaskItem.fxml}. Une instance est créée pour chaque tâche affichée dans la liste.
+
+\textbf{Composants injectés par FXML :}
+\begin{itemize}
+    \item \texttt{taskTitle} (Label) : affichage du titre
+    \item \texttt{taskDescription} (Label) : affichage de la description
+    \item \texttt{editButton} (Button) : bouton d'édition
+    \item \texttt{deleteButton} (Button) : bouton de suppression
+\end{itemize}
+
+\textbf{Méthode principale :}
+\begin{itemize}
+    \item \texttt{setTask(Task task, Runnable onDelete, Consumer<Task> onEdit)} : initialise l'affichage et branche les callbacks. L'édition ouvre deux \texttt{TextInputDialog} successifs (titre puis description).
+\end{itemize}
+
+\subsection{Organisation des packages}
+
+Le projet suit la structure Maven standard et est organisé en packages conformément à l'architecture MVC+DAO. Le groupe Maven est \texttt{com.tasktrack}.
+
+\begin{itemize}
+    \item \textbf{com.tasktrack} : Package racine -- point d'entrée de l'application
+    \begin{itemize}
+        \item \texttt{App.java} \quad \textit{(hérite de \texttt{Application}, initialise la BD et charge le FXML principal)}
+        \item \texttt{Launcher.java} \quad \textit{(classe intermédiaire sans héritage JavaFX, point d'entrée du fat JAR)}
+    \end{itemize}
+
+    \item \textbf{com.tasktrack.model} : Entités du domaine métier
+    \begin{itemize}
+        \item \texttt{Task.java} \quad \textit{(POJO : id, title, description, done + getters/setters)}
+    \end{itemize}
+
+    \item \textbf{com.tasktrack.dao} : Accès à la base de données H2 (couche DAO)
+    \begin{itemize}
+        \item \texttt{TaskDao.java} \quad \textit{(interface : contrat CRUD avec SQLException)}
+        \item \texttt{TaskDaoImpl.java} \quad \textit{(implémentation JDBC/H2 : INSERT, SELECT, UPDATE, DELETE)}
+        \item \texttt{DatabaseManager.java} \quad \textit{(connexion H2 mode fichier, \texttt{CREATE TABLE IF NOT EXISTS})}
+    \end{itemize}
+
+    \item \textbf{com.tasktrack.controller} : Couche métier (logique applicative)
+    \begin{itemize}
+        \item \texttt{TaskController.java} \quad \textit{(délègue au DAO, absorbe les SQLException)}
+    \end{itemize}
+
+    \item \textbf{com.tasktrack.view} : Contrôleurs JavaFX (couche présentation)
+    \begin{itemize}
+        \item \texttt{MainUIController.java} \quad \textit{(contrôleur de MainUI.fxml, charge et rafraîchit la liste)}
+        \item \texttt{TaskItemController.java} \quad \textit{(contrôleur de TaskItem.fxml, gère Edit/Delete par tâche)}
+    \end{itemize}
+\end{itemize}
+
+\subsection{Arborescence Maven du projet}
+
+La structure de fichiers complète du projet Maven est la suivante :
+
+\begin{lstlisting}[language=bash, caption={Arborescence Maven -- TaskTrack}]
+tasktrack/
+|-- pom.xml
+|-- README.md
+|-- src/
+|   |-- main/
+|   |   |-- java/
+|   |   |   `-- com/
+|   |   |       `-- tasktrack/
+|   |   |           |-- App.java              (entree JavaFX)
+|   |   |           |-- Launcher.java         (entree fat JAR)
+|   |   |           |-- model/
+|   |   |           |   `-- Task.java
+|   |   |           |-- dao/
+|   |   |           |   |-- TaskDao.java
+|   |   |           |   |-- TaskDaoImpl.java
+|   |   |           |   `-- DatabaseManager.java
+|   |   |           |-- controller/
+|   |   |           |   `-- TaskController.java
+|   |   |           `-- view/
+|   |   |               |-- MainUIController.java
+|   |   |               `-- TaskItemController.java
+|   |   `-- resources/
+|   |       `-- com/tasktrack/view/
+|   |           |-- MainUI.fxml
+|   |           |-- TaskItem.fxml
+|   |           `-- styles/
+|   |               `-- app.css
+|   `-- test/
+|       `-- java/
+|           `-- com/
+|               `-- tasktrack/
+|                   `-- dao/
+|                       `-- TaskDaoImplTest.java
+`-- target/
+    `-- TaskTrack.jar   (fat JAR genere par Maven Shade)
+\end{lstlisting}
+
+\subsection{Configuration Maven (\texttt{pom.xml})}
+
+Les dépendances principales déclarées dans le \texttt{pom.xml} sont :
+
+\begin{itemize}
+    \item \textbf{JavaFX Controls \& FXML} : \texttt{org.openjfx} -- interface graphique
+    \item \textbf{H2 Database} : \texttt{com.h2database:h2} -- base de données embarquée
+    \item \textbf{JUnit 5} : \texttt{org.junit.jupiter} -- tests unitaires
+\end{itemize}
+
+Le plugin \texttt{javafx-maven-plugin} (ou \texttt{maven-shade-plugin}) est configuré pour produire un JAR exécutable autonome incluant toutes les dépendances (fat JAR).
+
+\newpage
+\section{Interface utilisateur - Maquette}
+
+\subsection{Aperçu général}
+
+\begin{center}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{maquette.pdf}
+    \caption{Aperçu de l'app Task Track}
+    \label{fig:tasktrack}
+\end{figure}
+
+\end{center}
+
+\subsection{Zone de création de tâches}
+
+La zone de création est positionnée en haut de l'interface et permet la saisie rapide de nouvelles tâches.
+
+\textbf{Disposition horizontale :}
+\begin{itemize}
+    \item \textbf{Champ "Titre" :} Champ de texte avec libellé explicite et bordure claire pour saisir le titre de la tâche (obligatoire)
+    \item \textbf{Champ "Description" :} Champ de texte adjacent pour saisir les détails de la tâche (optionnel)
+    \item \textbf{Bouton "Ajouter" :} Bouton clairement visible pour créer la tâche
+\end{itemize}
+
+\textbf{Avantages de cette disposition :}
+\begin{itemize}
+    \item Permet de saisir titre et description simultanément
+    \item Gain de temps et efficacité
+    \item Interface épurée et intuitive
+    \item Validation immédiate des champs obligatoires
+\end{itemize}
+
+\subsection{Liste des tâches}
+
+La liste des tâches occupe la zone centrale de l'interface et affiche toutes les tâches avec un traitement visuel différencié selon leur état.
+
+\subsubsection{Affichage des tâches en cours}
+
+\textbf{Caractéristiques visuelles :}
+\begin{itemize}
+    \item \textbf{Texte :} Couleur noire normale, police standard
+    \item \textbf{Pas de case à cocher :} Suppression des cases à cocher pour éviter la surcharge visuelle
+    \item \textbf{Affichage du titre :} En gras ou en taille légèrement supérieure
+    \item \textbf{Affichage de la description :} Sous le titre, avec possibilité de déploiement
+\end{itemize}
+
+\subsubsection{Affichage des tâches terminées}
+
+\textbf{Caractéristiques visuelles :}
+\begin{itemize}
+    \item \textbf{Texte barré :} Indication claire de la complétion
+    \item \textbf{Couleur grisée :} Différenciation visuelle par rapport aux tâches actives
+    \item \textbf{Coche verte :} Icône de validation bien visible à gauche de la tâche
+    \item \textbf{Conservation de la lisibilité :} Le texte reste lisible malgré le traitement visuel
+\end{itemize}
+
+\subsubsection{Gestion des descriptions longues}
+
+Pour éviter l'encombrement de l'interface avec des descriptions trop longues, un système de déploiement a été intégré :
+
+\textbf{Bouton de déploiement :}
+\begin{itemize}
+    \item \textbf{Icône ">" :} Pour développer et afficher la description complète
+    \item \textbf{Icône "V" :} Pour réduire et masquer la description
+    \item \textbf{Positionnement :} À côté du titre de la tâche
+    \item \textbf{Comportement :} Toggle (basculement) au clic
+\end{itemize}
+
+\textbf{Avantages :}
+\begin{itemize}
+    \item Interface épurée et non surchargée
+    \item Accès rapide à l'information quand nécessaire
+    \item Meilleure expérience utilisateur
+    \item Gestion optimale de l'espace d'affichage
+\end{itemize}
+
+\subsection{Boutons d'action}
+
+Chaque tâche dans la liste dispose de boutons d'action positionnés à droite :
+
+\textbf{Bouton "Modifier" :}
+\begin{itemize}
+    \item Permet d'éditer le titre et la description de la tâche
+    \item Accessible quel que soit l'état de la tâche (terminée ou en cours)
+    \item Ouvre un formulaire de modification
+\end{itemize}
+
+\textbf{Bouton "Supprimer" :}
+\begin{itemize}
+    \item Permet de supprimer définitivement la tâche
+    \item Accessible quel que soit l'état de la tâche
+    \item Peut inclure une confirmation avant suppression
+\end{itemize}
+
+\textbf{Action de complétion :}
+\begin{itemize}
+    \item Clic sur la tâche ou sur la coche pour marquer/démarquer comme terminée
+    \item Toggle de l'état (terminée ↔ non terminée)
+    \item Mise à jour visuelle immédiate
+\end{itemize}
+
+
+\newpage
+\section{Cas d'utilisation}
+
+\subsection{Diagramme de cas d'utilisation}
+
+Le diagramme de cas d'utilisation identifie les fonctionnalités principales de l'application du point de vue de l'utilisateur.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.9, transform shape]
+    % Actor
+    \node[draw, shape=rectangle, minimum width=1cm, minimum height=2cm] (user) at (-3, 0) {};
+    \node[above] at (user.north) {\small Utilisateur};
+    \draw (user.center) circle (0.3cm);
+    \draw (user.center) -- ++(0, -0.6);
+    \draw (user.center) ++(0, -0.3) -- ++(-0.4, -0.4);
+    \draw (user.center) ++(0, -0.3) -- ++(0.4, -0.4);
+    \draw (user.center) ++(0, -0.6) -- ++(-0.3, -0.5);
+    \draw (user.center) ++(0, -0.6) -- ++(0.3, -0.5);
+    
+    % System boundary
+    \draw[thick] (0, 4) rectangle (9, -5);
+    \node[above] at (4.5, 4) {\textbf{TaskTrack -- Application de gestion de tâches}};
+    
+    % Use cases
+    \node[ellipse, draw, minimum width=3cm, minimum height=1cm] (add) at (4.5, 2.5) {Ajouter une tâche};
+    \node[ellipse, draw, minimum width=3cm, minimum height=1cm] (remove) at (4.5, 1) {Supprimer une tâche};
+    \node[ellipse, draw, minimum width=3cm, minimum height=1cm] (toggle) at (4.5, -0.5) {Marquer comme terminée};
+    \node[ellipse, draw, minimum width=3cm, minimum height=1cm] (update) at (4.5, -2) {Modifier une tâche};
+    \node[ellipse, draw, minimum width=3cm, minimum height=1cm] (view) at (4.5, -3.5) {Consulter les tâches};
+    
+    % Associations
+    \draw[->] (user) -- (add);
+    \draw[->] (user) -- (remove);
+    \draw[->] (user) -- (toggle);
+    \draw[->] (user) -- (update);
+    \draw[->] (user) -- (view);
+    
+\end{tikzpicture}
+\caption{Diagramme de cas d'utilisation}
+\label{fig:usecase-diagram}
+\end{figure}
+
+\textbf{Description des cas d'utilisation :}
+
+\begin{itemize}
+    \item \textbf{Ajouter une tâche :} L'utilisateur crée une nouvelle tâche en fournissant un titre et une description. La tâche est immédiatement persistée en base H2.
+    \item \textbf{Supprimer une tâche :} L'utilisateur supprime une tâche existante. La suppression est répercutée en base via le DAO.
+    \item \textbf{Marquer comme terminée :} L'utilisateur bascule l'état d'une tâche. L'attribut \texttt{done} est mis à jour en base.
+    \item \textbf{Modifier une tâche :} L'utilisateur modifie le titre et/ou la description d'une tâche existante.
+    \item \textbf{Consulter les tâches :} Au démarrage, l'application charge automatiquement toutes les tâches depuis H2 et les affiche dans la liste.
+\end{itemize}
+
+
+\subsection{CU-01 : Créer une nouvelle tâche}
+
+\textbf{Acteur principal :} Utilisateur
+
+\textbf{Préconditions :}
+\begin{itemize}
+    \item L'application Task Track est lancée
+    \item L'interface principale est affichée
+\end{itemize}
+
+\textbf{Scénario nominal :}
+\begin{enumerate}
+    \item L'utilisateur saisit le titre de la tâche dans le champ "Titre"
+    \item L'utilisateur saisit la description de la tâche dans le champ "Description" (optionnel)
+    \item L'utilisateur clique sur le bouton "Ajouter"
+    \item Le système valide que le champ titre n'est pas vide
+    \item Le système crée un nouvel objet Task
+    \item Le système insère la tâche en base de données H2 via \texttt{TaskDaoImpl}
+    \item Le système affiche la nouvelle tâche dans la liste des tâches en cours
+    \item Le système vide les champs de saisie pour permettre l'ajout d'une nouvelle tâche
+\end{enumerate}
+
+\textbf{Scénarios alternatifs :}
+
+\textit{4a. Le champ titre est vide :}
+\begin{itemize}
+    \item Le système affiche un message d'erreur demandant de saisir un titre
+    \item Le système ne crée pas de tâche
+    \item Fin du cas d'utilisation
+\end{itemize}
+
+\textbf{Postconditions :}
+\begin{itemize}
+    \item Une nouvelle tâche est ajoutée à la liste
+    \item La tâche est visible dans l'interface utilisateur
+    \item La tâche est marquée comme non terminée par défaut
+\end{itemize}
+
+\subsection{CU-02 : Modifier une tâche}
+
+\textbf{Acteur principal :} Utilisateur
+
+\textbf{Préconditions :}
+\begin{itemize}
+    \item L'application est lancée
+    \item Au moins une tâche existe dans la liste
+\end{itemize}
+
+\textbf{Scénario nominal :}
+\begin{enumerate}
+    \item L'utilisateur clique sur le bouton "Modifier" d'une tâche
+    \item Le système ouvre un formulaire de modification pré-rempli avec les données actuelles
+    \item L'utilisateur modifie le titre et/ou la description
+    \item L'utilisateur valide les modifications
+    \item Le système vérifie que le titre n'est pas vide
+    \item Le système met à jour la tâche en base H2 via \texttt{TaskDaoImpl}
+    \item Le système rafraîchit l'affichage de la tâche dans la liste
+    \item Le système ferme le formulaire de modification
+\end{enumerate}
+
+\textbf{Scénarios alternatifs :}
+
+\textit{5a. Le nouveau titre est vide :}
+\begin{itemize}
+    \item Le système affiche un message d'erreur
+    \item Le système ne sauvegarde pas les modifications
+    \item Le formulaire reste ouvert pour correction
+    \item Fin du cas d'utilisation
+\end{itemize}
+
+\textit{4a. L'utilisateur annule la modification :}
+\begin{itemize}
+    \item Le système ferme le formulaire sans sauvegarder
+    \item Les données de la tâche restent inchangées
+    \item Fin du cas d'utilisation
+\end{itemize}
+
+\textbf{Postconditions :}
+\begin{itemize}
+    \item La tâche sélectionnée est mise à jour avec les nouvelles données
+    \item Les modifications sont visibles dans l'interface utilisateur
+\end{itemize}
+
+\subsection{CU-03 : Supprimer une tâche}
+
+\textbf{Acteur principal :} Utilisateur
+
+\textbf{Préconditions :}
+\begin{itemize}
+    \item L'application est lancée
+    \item Au moins une tâche existe dans la liste
+\end{itemize}
+
+\textbf{Scénario nominal :}
+\begin{enumerate}
+    \item L'utilisateur clique sur le bouton "Supprimer" d'une tâche
+    \item Le système affiche une boîte de dialogue de confirmation (optionnel)
+    \item L'utilisateur confirme la suppression
+    \item Le système récupère l'identifiant de la tâche
+    \item Le système supprime la tâche via \texttt{TaskDaoImpl} (DELETE en base H2)
+    \item Le système retire la tâche de l'affichage
+\end{enumerate}
+
+\textbf{Scénarios alternatifs :}
+
+\textit{3a. L'utilisateur annule la suppression :}
+\begin{itemize}
+    \item Le système ferme la boîte de dialogue
+    \item La tâche n'est pas supprimée
+    \item Fin du cas d'utilisation
+\end{itemize}
+
+\textbf{Postconditions :}
+\begin{itemize}
+    \item La tâche sélectionnée est supprimée de la liste
+    \item La tâche n'est plus visible dans l'interface utilisateur
+\end{itemize}
+
+\subsection{CU-04 : Marquer une tâche comme terminée}
+
+\textbf{Acteur principal :} Utilisateur
+
+\textbf{Préconditions :}
+\begin{itemize}
+    \item L'application est lancée
+    \item Au moins une tâche existe dans la liste
+\end{itemize}
+
+\textbf{Scénario nominal :}
+\begin{enumerate}
+    \item L'utilisateur clique sur une tâche en cours ou sur sa zone de coche
+    \item Le système récupère l'identifiant de la tâche
+    \item Le système récupère l'objet Task correspondant
+    \item Le système marque l'attribut \texttt{done} à \texttt{true}
+    \item Le système met à jour visuellement la tâche :
+    \begin{itemize}
+        \item Ajout du texte barré
+        \item Application de la couleur grisée
+        \item Affichage de la coche verte à gauche
+    \end{itemize}
+    \item Le système conserve la tâche dans la liste
+\end{enumerate}
+
+\textbf{Scénarios alternatifs :}
+
+\textit{1a. L'utilisateur clique sur une tâche déjà terminée :}
+\begin{itemize}
+    \item Le système marque la tâche comme non terminée (\texttt{done = false})
+    \item Le système retire le texte barré et la couleur grisée
+    \item Le système masque la coche verte
+    \item La tâche redevient une tâche en cours
+    \item Fin du cas d'utilisation
+\end{itemize}
+
+\textbf{Postconditions :}
+\begin{itemize}
+    \item L'état de complétion de la tâche est modifié
+    \item L'affichage visuel reflète le nouvel état
+\end{itemize}
+
+\subsection{CU-05 : Déployer/Réduire la description d'une tâche}
+
+\textbf{Acteur principal :} Utilisateur
+
+\textbf{Préconditions :}
+\begin{itemize}
+    \item L'application est lancée
+    \item Au moins une tâche avec une description existe dans la liste
+\end{itemize}
+
+\textbf{Scénario nominal :}
+\begin{enumerate}
+    \item L'utilisateur clique sur le bouton de déploiement (">") à côté du titre
+    \item Le système affiche la description complète de la tâche
+    \item Le système change l'icône du bouton en "V"
+    \item L'utilisateur peut lire la description
+\end{enumerate}
+
+\textbf{Scénarios alternatifs :}
+
+\textit{1a. La description est déjà déployée :}
+\begin{itemize}
+    \item L'utilisateur clique sur le bouton de réduction ("V")
+    \item Le système masque la description
+    \item Le système change l'icône du bouton en ">"
+    \item Fin du cas d'utilisation
+\end{itemize}
+
+\textbf{Postconditions :}
+\begin{itemize}
+    \item L'état d'affichage de la description est modifié
+    \item L'interface reflète le nouvel état (déployée ou réduite)
+\end{itemize}
+
+\subsection{CU-06 : Persistance automatique des tâches (H2)}
+
+\textbf{Acteur principal :} Système (automatique)
+
+\textbf{Préconditions :}
+\begin{itemize}
+    \item L'application est lancée
+    \item La base de données H2 est initialisée (\texttt{DatabaseManager})
+\end{itemize}
+
+\textbf{Scénario nominal :}
+\begin{enumerate}
+    \item À chaque ajout, modification ou suppression de tâche, le contrôleur appelle le DAO
+    \item Le DAO exécute la requête SQL correspondante sur la base H2
+    \item H2 écrit les modifications sur le fichier de base de données local (\texttt{tasktrack\_db.mv.db})
+    \item Au prochain démarrage de l'application, \texttt{DatabaseManager} ouvre le fichier existant et les tâches sont disponibles immédiatement
+\end{enumerate}
+
+\textbf{Scénarios alternatifs :}
+
+\textit{2a. Erreur SQL :}
+\begin{itemize}
+    \item Le DAO capture l'exception \texttt{SQLException}
+    \item Le contrôleur affiche un message d'erreur approprié à l'utilisateur
+    \item L'opération est annulée (rollback si dans une transaction)
+\end{itemize}
+
+\textbf{Postconditions :}
+\begin{itemize}
+    \item Les données sont persistées dans la base H2 de manière transparente
+    \item Aucune action explicite de sauvegarde n'est requise de la part de l'utilisateur
+\end{itemize}
+
+\section{Fonctionnalités principales}
+
+\subsection{Interface graphique moderne et épurée}
+
+L'application Task Track offre une interface utilisateur moderne développée avec JavaFX, comprenant les éléments suivants :
+
+\begin{itemize}
+    \item \textbf{Logo et identité visuelle :} Affichage du logo et du nom de l'application en en-tête
+    \item \textbf{Zone de création horizontale :} Champs Titre et Description côte à côte avec bouton Ajouter pour une saisie rapide
+    \item \textbf{Vue en liste optimisée :} Affichage clair de toutes les tâches avec différenciation visuelle selon l'état
+    \item \textbf{Gestion intelligente des descriptions :} Système de déploiement/réduction pour éviter la surcharge visuelle
+    \item \textbf{Contrôles accessibles :} Boutons Modifier et Supprimer accessibles pour chaque tâche
+    \item \textbf{Indicateurs visuels clairs :} Coche verte, texte barré et couleur grisée pour les tâches terminées
+    \item \textbf{Messages de retour :} Notifications pour informer l'utilisateur du succès ou de l'échec des opérations
+    \item \textbf{Persistance transparente :} Les tâches sont sauvegardées automatiquement dans H2 à chaque opération
+\end{itemize}
+
+L'ergonomie de l'interface respecte les principes de conception suivants :
+\begin{itemize}
+    \item Simplicité et clarté
+    \item Feedback immédiat des actions
+    \item Prévention des erreurs par validation des entrées
+    \item Consistance dans les interactions
+    \item Réduction de la surcharge cognitive
+\end{itemize}
+
+\subsection{Gestion complète des tâches avec persistance}
+
+Le système offre une gestion CRUD complète (Create, Read, Update, Delete) des tâches :
+
+\textbf{Création :} Les utilisateurs peuvent créer de nouvelles tâches en fournissant un titre obligatoire et une description optionnelle directement depuis la zone de création horizontale. Chaque tâche reçoit automatiquement un identifiant unique.
+
+\textbf{Consultation :} Les tâches sont affichées dans une liste permettant de visualiser rapidement l'ensemble des tâches et leur état. Le système de déploiement permet d'afficher les descriptions longues à la demande.
+
+\textbf{Mise à jour :} Les utilisateurs peuvent :
+\begin{itemize}
+    \item Modifier le titre et la description d'une tâche via le bouton "Modifier"
+    \item Changer l'état de complétion en cliquant sur la tâche ou la zone de coche
+\end{itemize}
+
+\textbf{Suppression :} Les tâches peuvent être supprimées individuellement via le bouton "Supprimer", avec confirmation optionnelle.
+
+\textbf{Persistance :} Les données sont stockées dans une base de données \textbf{H2 embarquée} (mode fichier), garantissant la conservation des tâches entre les sessions. La couche DAO encapsule toutes les opérations JDBC (INSERT, SELECT, UPDATE, DELETE) et isole complètement la logique métier des détails de persistance.
+
+\subsection{Amélioration de l'expérience utilisateur}
+
+Task Track intègre plusieurs innovations pour optimiser l'expérience utilisateur :
+
+\textbf{Suppression des cases à cocher pour les tâches en cours :}
+\begin{itemize}
+    \item Interface plus épurée et moins surchargée
+    \item Meilleure lisibilité de la liste
+    \item Focus sur le contenu plutôt que sur les contrôles
+\end{itemize}
+
+\textbf{Système de déploiement des descriptions :}
+\begin{itemize}
+    \item Gestion optimale de l'espace d'affichage
+    \item Accès rapide à l'information détaillée quand nécessaire
+    \item Interface adaptative selon la longueur du contenu
+\end{itemize}
+
+\textbf{Affichage différencié des tâches terminées :}
+\begin{itemize}
+    \item Identification immédiate de l'état des tâches
+    \item Coche verte bien visible pour les tâches accomplies
+    \item Texte barré et grisé sans perte de lisibilité
+\end{itemize}
+
+\textbf{Zone de création optimisée :}
+\begin{itemize}
+    \item Saisie simultanée du titre et de la description
+    \item Gain de temps dans le processus de création
+    \item Interface intuitive et naturelle
+\end{itemize}
+
+\subsection{Extensibilité}
+
+L'architecture MVC et la structure modulaire du projet facilitent l'extension des fonctionnalités :
+
+\textbf{Migration de base de données :}
+\begin{itemize}
+    \item L'interface \texttt{TaskDao} permet de substituer l'implémentation H2 par MySQL, PostgreSQL ou SQLite sans toucher au contrôleur
+    \item Ajout de migrations de schéma avec Flyway ou Liquibase
+    \item Support des transactions et des requêtes complexes
+\end{itemize}
+
+\textbf{Synchronisation cloud :}
+\begin{itemize}
+    \item Implémentation d'un service de synchronisation
+    \item Stockage distant des tâches
+    \item Accès multi-dispositifs
+\end{itemize}
+
+\textbf{API REST :}
+\begin{itemize}
+    \item Exposition des opérations CRUD via des endpoints HTTP
+    \item Permettre l'intégration avec des applications tierces
+    \item Support de clients web ou mobile
+\end{itemize}
+
+\textbf{Fonctionnalités avancées :}
+\begin{itemize}
+    \item Ajout de dates d'échéance et rappels
+    \item Catégorisation et étiquetage des tâches
+    \item Filtrage et recherche avancée
+    \item Statistiques et rapports de productivité
+    \item Partage de tâches et collaboration
+    \item Sous-tâches et hiérarchisation
+    \item Système de priorités
+\end{itemize}
+
+La séparation claire des responsabilités entre les couches Model, View et Controller permet d'ajouter ces fonctionnalités avec un impact minimal sur le code existant.
+
+\section{Livrable et publication}
+
+\subsection{JAR exécutable autonome}
+
+Le livrable de TaskTrack est un \textbf{fat JAR} (uber-JAR) produit par Maven via le plugin \texttt{maven-shade}, incluant toutes les dépendances (JavaFX natifs Windows, H2, etc.). Le point d'entrée est \texttt{Launcher.java} (et non \texttt{App.java} directement) afin de contourner la vérification des modules JavaFX au démarrage. Il est exécutable directement avec :
+
+\begin{lstlisting}[language=bash, caption={Lancement du JAR}]
+java -jar TaskTrack.jar
+\end{lstlisting}
+
+La base de données H2 est créée automatiquement dans le répertoire courant au premier lancement (\texttt{tasktrack\_db.mv.db}).
+
+\subsection{Publication sur GitHub}
+
+Le projet est publié sur le dépôt GitHub public \href{https://github.com/nkoumougrinnel/tasktrack/}{github.com/nkoumougrinnel/tasktrack} avec :
+\begin{itemize}
+    \item Un \textbf{README.md} à la racine décrivant l'application, les prérequis et les instructions d'installation
+    \item Un fichier \textbf{.gitignore} adapté à Maven/IntelliJ (dossier \texttt{target/}, \texttt{.idea/}, \texttt{*.iml}, fichier BD \texttt{tasktrack.mv.db})
+    \item Des \textbf{releases GitHub} taggées (ex. \texttt{v1.0.0}) avec le JAR en pièce jointe
+    \item Le code source complet versionné avec Git
+    \item La documentation technique (\texttt{docs/documentation.tex} ou \texttt{docs/documentation.pdf}) incluse dans le dépôt
+\end{itemize}
+
+\section{Conclusion}
+
+TaskTrack illustre la mise en œuvre d'une architecture MVC+DAO complète en Java, combinant une interface moderne avec \textbf{JavaFX/FXML} et une persistance robuste via \textbf{H2} embarquée. Le projet est construit avec \textbf{Maven} sous \textbf{IntelliJ IDEA} et produit un \textbf{fat JAR exécutable autonome} publié sur \href{https://github.com/nkoumougrinnel/tasktrack/}{GitHub}.
+
+La séparation des vues en FXML (\texttt{MainUI.fxml}, \texttt{TaskItem.fxml}) et de leur logique dans des contrôleurs dédiés (\texttt{MainUIController}, \texttt{TaskItemController}) rend le code plus lisible et maintenable qu'une approche tout-en-Java. La couche DAO découple la logique métier des détails de persistance, rendant le code testable et évolutif.
+
+L'architecture modulaire permet une évolution future naturelle : migration vers une autre base de données, ajout de fonctionnalités avancées (priorités, rappels, catégories) ou exposition d'une API REST, avec un impact minimal sur le code existant.
+
+\end{document}
